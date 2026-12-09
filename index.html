@@ -1,0 +1,1364 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>No_i — Craft in Motion</title>
+  <meta name="description" content="Портфолио No_i: сайты, десктопные и мобильные приложения, облачные платформы, Telegram-экосистемы и 3D-графика.">
+  <meta name="theme-color" content="#0a0a0b">
+  <link rel="icon" href="media/img/icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet">
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.js"
+      }
+    }
+  </script>
+  <style>
+    /* ===== VANTE CORE TOKENS & HERO (EXACT MECHANICS) ===== */
+    :root{
+      --bg:#0a0a0b;
+      --surface:#101012;
+      --ink:#f4f1ea;
+      --mid:#8d8b86;
+      --line:rgba(244,241,234,.14);
+      --line-strong:rgba(244,241,234,.32);
+      --mono:'IBM Plex Mono',ui-monospace,monospace;
+      --sans:'Inter Tight',system-ui,-apple-system,sans-serif;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html{background:var(--bg)}
+    body{font-family:var(--sans);color:var(--ink);background:var(--bg);-webkit-font-smoothing:antialiased;overflow-x:hidden}
+    a{color:inherit}
+    button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+
+    /* ----- 900vh 3D Ribbon Track ----- */
+    #track{height:900vh;position:relative}
+    .stage{position:sticky;top:0;height:100vh;height:100svh;overflow:hidden;background:var(--bg)}
+    .hl{position:absolute;left:0;right:0;font-weight:400;font-size:clamp(40px,6.7vw,130px);line-height:1;letter-spacing:-.055em;white-space:nowrap;text-align:center;will-change:transform;pointer-events:none;user-select:none}
+    #l1{top:calc(50% - .98em)}
+    #l2{top:calc(50% + .03em)}
+    #l1 span,#l2 span{display:inline-block}
+    #l1 span{margin-right:15vw}
+    #l2 span{margin-left:15vw}
+    #cap{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:17em;text-align:center;font-size:clamp(9px,.74vw,13px);font-weight:500;line-height:1.35;letter-spacing:.03em;text-transform:uppercase;color:var(--ink);pointer-events:none}
+    #gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+    .top{position:absolute;left:32px;right:32px;top:26px;display:flex;align-items:center;justify-content:flex-start;pointer-events:none;z-index:10}
+    .acts{margin-left:auto;display:flex;align-items:center;gap:7px;pointer-events:auto}
+    #pager{display:flex;margin:-26px 0 0 28px;pointer-events:auto}
+    #pager button{display:grid;place-items:center;width:44px;height:50px;border:1px solid var(--line);border-top:0;margin-left:-1px;font:400 11px var(--mono);color:var(--mid);transition:color .2s,background .2s}
+    #pager button:hover{color:var(--ink);background:rgba(244,241,234,.05)}
+    #glow{position:absolute;left:0;right:0;top:0;height:42%;background:linear-gradient(rgba(244,241,234,.1),rgba(244,241,234,0));pointer-events:none}
+    #cross{position:absolute;left:32px;right:32px;top:37.5%;height:1px;background:var(--line);pointer-events:none}
+    #cross i{position:absolute;left:50%;top:-.62em;margin-left:-.3em;font:400 13px var(--mono);color:var(--mid);background:var(--bg);padding:0 .3em;line-height:1.2;font-style:normal}
+    .logo{display:flex;align-items:center;gap:9px;font-size:19px;font-weight:600;letter-spacing:.06em;text-decoration:none;pointer-events:auto}
+    .logo svg{width:22px;height:18px;fill:var(--ink)}
+    .acts a,.acts button{display:flex;align-items:center;gap:9px;height:32px;padding:0 15px;border:1px solid rgba(244,241,234,.55);border-radius:99px;color:var(--ink);text-decoration:none;font-size:12px;font-weight:500;letter-spacing:.06em;transition:background .2s,color .2s}
+    .acts a:hover,.acts button:hover{background:var(--ink);color:var(--bg)}
+    .acts i{width:6px;height:6px;border-radius:50%;background:currentColor;display:block}
+    .acts b{display:block;width:13px;height:7px;border-top:1px solid currentColor;border-bottom:1px solid currentColor}
+    #hint{position:absolute;left:50%;top:33px;transform:translateX(-50%);font:400 11.5px var(--mono);letter-spacing:.06em;color:var(--ink);padding-bottom:6px;border-bottom:1px solid var(--line);text-decoration:none;z-index:10;transition:border-color .2s}
+    #hint:hover{border-color:var(--ink)}
+    .bot{position:absolute;left:32px;right:32px;bottom:26px;display:grid;grid-template-columns:1fr auto 1fr;align-items:end;font-size:12.5px;line-height:1.35;pointer-events:none;z-index:10}
+    .bot p{color:var(--ink);max-width:23em}
+    .bot .mid{font:400 11.5px var(--mono);letter-spacing:.06em}
+    .bot .mid s{text-decoration:none;color:var(--mid);margin:0 .9em}
+    .bot .r{justify-self:end;display:flex;gap:12px;align-items:center;font:400 11.5px var(--mono);letter-spacing:.06em;pointer-events:auto;transition:opacity .2s}
+    .bot .r:hover{opacity:.72}
+    .bot .r:after{content:"";width:22px;height:1px;background:var(--ink)}
+    #rule{position:absolute;left:3.5vw;right:3.5vw;top:50%;height:1px;background:var(--line);transform-origin:left;transform:scaleX(0);pointer-events:none}
+    #name{position:absolute;left:0;top:0;padding:6px 12px;background:var(--ink);color:var(--bg);border-radius:99px;font-size:11.5px;font-weight:600;letter-spacing:.04em;pointer-events:none;opacity:0;transition:opacity .16s;white-space:nowrap;z-index:20;display:flex;align-items:center;gap:8px}
+    #name span{font:400 10px var(--mono);opacity:.65;text-transform:uppercase}
+    #grid-cue{position:absolute;left:50%;bottom:66px;transform:translateX(-50%);font:400 11px var(--mono);letter-spacing:.08em;color:var(--mid);text-transform:uppercase;opacity:0;pointer-events:none;transition:opacity .35s,color .2s;z-index:10;padding:6px 14px;border:1px solid var(--line);border-radius:99px;background:rgba(10,10,11,.78);backdrop-filter:blur(8px);text-decoration:none}
+    #grid-cue.visible{opacity:1;pointer-events:auto}
+    #grid-cue:hover{color:var(--ink);border-color:var(--line-strong)}
+
+    /* ===== FLOATING HEADER FOR BELOW-THE-FOLD ARCHIVE ===== */
+    .sub-nav{
+      position:fixed;top:0;left:0;right:0;z-index:40;
+      display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:24px;
+      padding:18px 32px;
+      background:rgba(10,10,11,.92);
+      backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--line);
+      transform:translateY(-110%);
+      transition:transform .32s cubic-bezier(.22,1,.36,1);
+    }
+    .sub-nav.show{transform:translateY(0)}
+    .sub-nav .logo{justify-self:start}
+    .sub-nav .acts{justify-self:end;margin-left:0}
+    .sub-nav-links{display:flex;align-items:center;justify-content:center;gap:28px;font:400 11.5px var(--mono);letter-spacing:.06em;color:var(--mid)}
+    .sub-nav-links a{text-decoration:none;transition:color .2s}
+    .sub-nav-links a:hover{color:var(--ink)}
+
+    /* ===== BELOW-THE-FOLD PORTFOLIO SECTIONS ===== */
+    .wrap{max-width:1440px;margin:0 auto;padding:0 32px}
+    .section{padding:112px 0;border-top:1px solid var(--line);position:relative}
+    .section-kicker{
+      display:flex;align-items:center;justify-content:space-between;gap:16px;
+      font:400 11.5px var(--mono);letter-spacing:.08em;color:var(--mid);text-transform:uppercase;
+      margin-bottom:36px;
+    }
+    .section-kicker .dot{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--ink);margin-right:10px;vertical-align:1px}
+
+    /* Section Header + Filters */
+    .archive-head{
+      display:grid;grid-template-columns:1fr auto;align-items:end;gap:32px;
+      margin-bottom:52px;
+    }
+    .archive-title{
+      font-weight:400;font-size:clamp(38px,5.2vw,84px);line-height:.96;letter-spacing:-.045em;
+    }
+    .archive-title em{font-style:normal;color:var(--mid)}
+    .archive-sub{
+      margin-top:18px;max-width:46ch;font-size:15px;line-height:1.55;color:var(--mid);
+    }
+    .filters{display:flex;flex-wrap:wrap;gap:8px;justify-content:flex-end}
+    .filter-btn{
+      height:36px;padding:0 16px;border-radius:99px;
+      border:1px solid var(--line);
+      font:400 11.5px var(--mono);letter-spacing:.05em;color:var(--mid);
+      transition:all .2s;display:inline-flex;align-items:center;gap:8px;
+    }
+    .filter-btn:hover{border-color:var(--line-strong);color:var(--ink)}
+    .filter-btn[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:500}
+    .filter-btn .cnt{opacity:.65;font-size:10.5px}
+
+    /* Editorial Project Grid */
+    .works-grid{
+      display:grid;
+      grid-template-columns:repeat(2,minmax(0,1fr));
+      gap:26px;
+    }
+    .work-card{
+      position:relative;
+      display:flex;flex-direction:column;
+      border:1px solid var(--line);
+      border-radius:14px;
+      background:var(--surface);
+      overflow:hidden;
+      cursor:pointer;
+      transition:border-color .28s,transform .32s cubic-bezier(.22,1,.36,1);
+    }
+    .work-card:hover{border-color:var(--line-strong);transform:translateY(-3px)}
+    .work-media{
+      position:relative;
+      aspect-ratio:16/10;
+      background:#0c0c0e;
+      overflow:hidden;
+      border-bottom:1px solid var(--line);
+    }
+    .work-media img{
+      width:100%;height:100%;object-fit:cover;object-position:top center;display:block;
+      transition:transform .6s cubic-bezier(.22,1,.36,1);
+    }
+    .work-media.contain img{
+      object-fit:contain;object-position:center;padding:18px;
+      background:radial-gradient(circle at 50% 42%,#161820,#0a0a0c);
+    }
+    .work-card:hover .work-media img{transform:scale(1.028)}
+    .work-badge-row{
+      position:absolute;top:14px;left:14px;right:14px;
+      display:flex;align-items:center;justify-content:space-between;
+      pointer-events:none;z-index:2;
+    }
+    .mono-pill{
+      padding:5px 10px;border-radius:99px;
+      background:rgba(10,10,11,.78);backdrop-filter:blur(10px);
+      border:1px solid var(--line);
+      font:400 10.5px var(--mono);letter-spacing:.06em;color:var(--ink);text-transform:uppercase;
+    }
+    .live-pill{
+      padding:5px 10px;border-radius:99px;
+      background:rgba(244,241,234,.92);color:var(--bg);
+      font:500 10.5px var(--mono);letter-spacing:.05em;text-transform:uppercase;
+      display:inline-flex;align-items:center;gap:6px;
+    }
+    .live-pill i{width:5px;height:5px;border-radius:50%;background:var(--bg);display:block}
+    .work-body{
+      padding:22px 24px 24px;
+      display:flex;flex-direction:column;gap:12px;flex:1;
+    }
+    .work-top{
+      display:flex;align-items:baseline;justify-content:space-between;gap:16px;
+    }
+    .work-name{font-size:clamp(21px,2vw,28px);font-weight:500;letter-spacing:-.03em;line-height:1.12}
+    .work-arrow{
+      font:400 12px var(--mono);color:var(--mid);
+      transition:transform .25s,color .25s;white-space:nowrap;
+    }
+    .work-card:hover .work-arrow{color:var(--ink);transform:translate(3px,-3px)}
+    .work-desc{font-size:14.5px;line-height:1.55;color:var(--mid);max-width:60ch}
+    .work-foot{
+      margin-top:auto;padding-top:14px;border-top:1px solid var(--line);
+      display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+    }
+    .tags{display:flex;flex-wrap:wrap;gap:6px}
+    .tag{
+      padding:4px 9px;border-radius:6px;
+      border:1px solid var(--line);
+      font:400 11px var(--mono);color:var(--mid);letter-spacing:.03em;
+    }
+    .work-year{font:400 11px var(--mono);color:var(--mid);letter-spacing:.06em}
+
+    /* Capabilities Grid */
+    .caps-grid{
+      display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+      border-top:1px solid var(--line);border-left:1px solid var(--line);
+    }
+    .cap-col{
+      padding:32px 28px;
+      border-right:1px solid var(--line);border-bottom:1px solid var(--line);
+      display:flex;flex-direction:column;gap:18px;
+    }
+    .cap-num{font:400 11.5px var(--mono);color:var(--mid);letter-spacing:.08em}
+    .cap-title{font-size:22px;font-weight:500;letter-spacing:-.025em;line-height:1.15}
+    .cap-text{font-size:14px;line-height:1.55;color:var(--mid)}
+    .cap-list{list-style:none;margin-top:auto;padding-top:16px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:7px;font:400 11.5px var(--mono);color:var(--ink)}
+    .cap-list li{opacity:.82}
+
+    /* Contact / Footer */
+    .contact-grid{
+      display:grid;grid-template-columns:1.25fr 1fr;gap:48px;align-items:end;
+    }
+    .contact-hl{
+      font-weight:400;font-size:clamp(40px,5.8vw,96px);line-height:.95;letter-spacing:-.05em;
+    }
+    .contact-hl span{color:var(--mid)}
+    .contact-box{
+      display:flex;flex-direction:column;gap:22px;
+      padding:32px;border:1px solid var(--line);border-radius:14px;background:var(--surface);
+    }
+    .contact-box p{font-size:15px;line-height:1.6;color:var(--mid)}
+    .cta-row{display:flex;flex-wrap:wrap;gap:10px}
+    .btn-primary{
+      display:inline-flex;align-items:center;gap:10px;
+      height:44px;padding:0 22px;border-radius:99px;
+      background:var(--ink);color:var(--bg);
+      font-size:13px;font-weight:600;letter-spacing:.04em;text-decoration:none;
+      transition:opacity .2s,transform .2s;
+    }
+    .btn-primary:hover{opacity:.9;transform:translateY(-1px)}
+    .btn-ghost{
+      display:inline-flex;align-items:center;gap:10px;
+      height:44px;padding:0 20px;border-radius:99px;
+      border:1px solid var(--line-strong);color:var(--ink);
+      font-size:13px;font-weight:500;letter-spacing:.04em;text-decoration:none;
+      transition:background .2s,color .2s;
+    }
+    .btn-ghost:hover{background:var(--ink);color:var(--bg)}
+    .site-foot{
+      padding:32px 0 48px;border-top:1px solid var(--line);
+      display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;
+      font:400 11.5px var(--mono);color:var(--mid);letter-spacing:.05em;
+    }
+    .site-foot a{text-decoration:none;transition:color .2s}
+    .site-foot a:hover{color:var(--ink)}
+
+    /* ===== CASE STUDY MODAL (100% OPAQUE) ===== */
+    .modal-backdrop{
+      position:fixed;inset:0;z-index:100;
+      background:rgba(5,5,7,.94);backdrop-filter:blur(18px);
+      display:flex;align-items:center;justify-content:center;
+      padding:28px;
+      opacity:0;pointer-events:none;
+      transition:opacity .24s ease;
+    }
+    .modal-backdrop.open{opacity:1;pointer-events:auto}
+    .modal{
+      width:min(1180px,100%);max-height:92vh;overflow-y:auto;
+      background:#111114;border:1px solid var(--line-strong);border-radius:16px;
+      box-shadow:0 36px 96px rgba(0,0,0,.85);
+      isolation:isolate;position:relative;z-index:2;
+      display:grid;grid-template-columns:1.38fr 1fr;
+      transform:translateY(14px) scale(.985);
+      transition:transform .26s cubic-bezier(.22,1,.36,1);
+    }
+    .modal-backdrop.open .modal{transform:translateY(0) scale(1)}
+    .modal-media-pane{
+      background:#09090b;border-right:1px solid var(--line);
+      display:flex;flex-direction:column;
+    }
+    .modal-stage{
+      position:relative;aspect-ratio:16/10;background:#08080a;
+      display:flex;align-items:center;justify-content:center;overflow:hidden;
+    }
+    .modal-stage img,.modal-stage video{width:100%;height:100%;object-fit:contain;display:block;background:#08080a}
+    .modal-stage.contain img,.modal-stage.contain video{object-fit:contain;padding:18px}
+    .modal-thumbs{
+      display:flex;gap:8px;padding:14px;overflow-x:auto;border-top:1px solid var(--line);background:#0c0c0e;
+    }
+    .modal-thumb{
+      flex:0 0 112px;height:66px;border-radius:8px;overflow:hidden;
+      border:1px solid var(--line);opacity:.55;transition:all .2s;position:relative;background:#121215;
+    }
+    .modal-thumb.active,.modal-thumb:hover{opacity:1;border-color:var(--ink)}
+    .modal-thumb img,.modal-thumb video{width:100%;height:100%;object-fit:cover;display:block}
+    .modal-thumb .play-tag{
+      position:absolute;bottom:4px;right:4px;padding:2px 5px;border-radius:4px;
+      background:rgba(10,10,11,.88);font:500 9px var(--mono);color:var(--ink);
+    }
+    .modal-caption{
+      padding:10px 16px;font:400 11px var(--mono);color:var(--mid);border-top:1px solid var(--line);
+    }
+    .modal-info{
+      padding:28px 30px;display:flex;flex-direction:column;gap:18px;position:relative;background:#111114;
+    }
+    .modal-close{
+      position:absolute;top:20px;right:20px;
+      width:36px;height:36px;border-radius:99px;border:1px solid var(--line);
+      display:grid;place-items:center;font:400 16px var(--mono);color:var(--mid);
+      transition:all .2s;
+    }
+    .modal-close:hover{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+    .modal-kicker{font:400 11px var(--mono);color:var(--mid);letter-spacing:.08em;text-transform:uppercase;padding-right:44px}
+    .modal-title{font-size:clamp(26px,2.5vw,36px);font-weight:500;letter-spacing:-.035em;line-height:1.05}
+    .modal-desc{font-size:14.5px;line-height:1.6;color:var(--ink);opacity:.88}
+    .modal-points{
+      list-style:none;display:flex;flex-direction:column;gap:9px;
+      padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+    }
+    .modal-points li{
+      font-size:13.5px;line-height:1.45;color:var(--mid);
+      padding-left:16px;position:relative;
+    }
+    .modal-points li::before{
+      content:"—";position:absolute;left:0;color:var(--ink);opacity:.5;
+    }
+    .modal-actions{margin-top:auto;display:flex;flex-wrap:wrap;gap:10px;padding-top:8px}
+
+    /* ===== MENU & SHOWREEL OVERLAYS ===== */
+    .menu-overlay{
+      position:fixed;inset:0;z-index:110;
+      background:rgba(10,10,11,.97);backdrop-filter:blur(20px);
+      display:flex;flex-direction:column;justify-content:space-between;
+      padding:28px 32px;
+      opacity:0;pointer-events:none;transition:opacity .24s ease;
+    }
+    .menu-overlay.open{opacity:1;pointer-events:auto}
+    .menu-top{display:flex;align-items:center;justify-content:space-between}
+    .menu-links{
+      display:flex;flex-direction:column;gap:6px;margin:auto 0;max-width:900px;
+    }
+    .menu-links button{
+      text-align:left;font-size:clamp(34px,5.6vw,78px);font-weight:400;letter-spacing:-.045em;line-height:1.06;
+      color:var(--ink);display:flex;align-items:baseline;gap:20px;
+      transition:color .2s,transform .25s;
+    }
+    .menu-links button span{font:400 12px var(--mono);color:var(--mid);letter-spacing:.08em}
+    .menu-links button:hover{color:var(--mid);transform:translateX(12px)}
+    .menu-foot{
+      display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;
+      padding-top:20px;border-top:1px solid var(--line);
+      font:400 11.5px var(--mono);color:var(--mid);letter-spacing:.06em;
+    }
+
+    .reel-modal{
+      width:min(1080px,100%);background:#09090b;border:1px solid var(--line-strong);border-radius:16px;overflow:hidden;
+    }
+    .reel-bar{
+      display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--line);
+      font:400 11.5px var(--mono);color:var(--mid);letter-spacing:.06em;
+    }
+    .reel-modal video{width:100%;max-height:78vh;display:block;background:#000}
+
+    /* ===== RESPONSIVE ===== */
+    @media (max-width:1040px){
+      .caps-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+      .contact-grid{grid-template-columns:1fr}
+      .modal{grid-template-columns:1fr}
+      .modal-media-pane{border-right:0;border-bottom:1px solid var(--line)}
+    }
+    @media (max-width:760px){
+      .top{left:18px;right:18px;top:18px}
+      .bot{left:18px;right:18px;bottom:18px;grid-template-columns:1fr auto}
+      .bot .mid{display:none}
+      #hint,#pager{display:none}
+      .bot p{max-width:17em;font-size:11px}
+      .wrap{padding:0 18px}
+      .section{padding:84px 0}
+      .archive-head{grid-template-columns:1fr;align-items:start}
+      .filters{justify-content:flex-start}
+      .works-grid{grid-template-columns:1fr}
+      .caps-grid{grid-template-columns:1fr}
+      .sub-nav{padding:14px 18px;grid-template-columns:1fr auto}
+      .sub-nav-links{display:none}
+      .modal-backdrop{padding:12px}
+      .modal-info{padding:20px}
+    }
+  </style>
+</head>
+<body id="top">
+
+  <!-- ===== 1. VANTE 3D RIBBON HERO (900vh) ===== -->
+  <div id="track">
+    <main class="stage" id="stage">
+      <h1 aria-label="Craft in motion — No_i Portfolio">
+        <div class="hl" id="l1" aria-hidden="true"><span>CRAFT IN</span></div>
+        <div class="hl" id="l2" aria-hidden="true"><span>MOTION</span></div>
+      </h1>
+      <div id="cap">Сайты, приложения, боты и 3D-графика от No_i.</div>
+      <div id="glow"></div>
+      <div id="cross"><i>+</i></div>
+      <div id="rule"></div>
+      <canvas id="gl"></canvas>
+      <a id="hint" href="https://t.me/no_i_lord" target="_blank" rel="noopener noreferrer">ОБСУДИТЬ ПРОЕКТ &nbsp;→</a>
+      <header class="top">
+        <a class="logo" href="#top"><svg viewBox="0 0 22 18"><path d="M11 0l11 18h-6.200L11 9.600 6.200 18H0z"/></svg>No_i</a>
+        <div id="pager" aria-label="Навигация по сцене">
+          <button type="button" id="pg-prev" title="В начало">←</button>
+          <button type="button" id="pg-next" title="К сетке проектов">→</button>
+        </div>
+        <nav class="acts">
+          <a href="https://t.me/no_i_lord" target="_blank" rel="noopener noreferrer"><i></i>TELEGRAM</a>
+          <button type="button" id="btn-menu">МЕНЮ<b></b></button>
+        </nav>
+      </header>
+      <footer class="bot">
+        <p>Сайты, десктопные и мобильные клиенты, Telegram-экосистемы и 3D-сцены — все мои проекты в одном месте.</p>
+        <div class="mid">WEB<s>/</s>APPS<s>/</s>BOTS<s>/</s>3D</div>
+        <button type="button" class="r" id="btn-reel">SHOWREEL</button>
+      </footer>
+      <a id="grid-cue" href="#projects">Кликни по карточке или листай ниже · Все 12 проектов ↓</a>
+      <div id="name"></div>
+    </main>
+  </div>
+
+  <!-- ===== STICKY HEADER FOR ARCHIVE ===== -->
+  <header class="sub-nav" id="sub-nav">
+    <a class="logo" href="#top"><svg viewBox="0 0 22 18"><path d="M11 0l11 18h-6.200L11 9.600 6.200 18H0z"/></svg>No_i</a>
+    <nav class="sub-nav-links" aria-label="Разделы">
+      <a href="#projects">ПРОЕКТЫ (12)</a>
+      <a href="#capabilities">НАПРАВЛЕНИЯ</a>
+      <a href="#contact">КОНТАКТЫ</a>
+    </nav>
+    <div class="acts">
+      <a href="https://t.me/no_i_lord" target="_blank" rel="noopener noreferrer"><i></i>TELEGRAM</a>
+      <button type="button" id="btn-menu-2">МЕНЮ<b></b></button>
+    </div>
+  </header>
+
+  <!-- ===== 2. FULL PORTFOLIO ARCHIVE (ALL 12 PROJECTS) ===== -->
+  <section class="section" id="projects">
+    <div class="wrap">
+      <div class="section-kicker">
+        <span><span class="dot"></span>01 / ПОЛНЫЙ АРХИВ РАЗРАБОТОК</span>
+        <span>NO_I · 2024 — 2026</span>
+      </div>
+
+      <div class="archive-head">
+        <div>
+          <h2 class="archive-title">Все проекты <em>и системы.</em></h2>
+          <p class="archive-sub">Сайты, облачная платформа, десктопные и мобильные клиенты, антидетект-браузер, Telegram-боты, Mini App и 3D-сцены в Blender.</p>
+        </div>
+        <div class="filters" role="group" aria-label="Фильтр проектов" id="filters">
+          <button type="button" class="filter-btn" data-cat="all" aria-pressed="true">Все <span class="cnt">12</span></button>
+          <button type="button" class="filter-btn" data-cat="web" aria-pressed="false">Сайты <span class="cnt">5</span></button>
+          <button type="button" class="filter-btn" data-cat="app" aria-pressed="false">Приложения <span class="cnt">5</span></button>
+          <button type="button" class="filter-btn" data-cat="infra" aria-pressed="false">Боты <span class="cnt">1</span></button>
+          <button type="button" class="filter-btn" data-cat="3d" aria-pressed="false">3D &amp; Motion <span class="cnt">1</span></button>
+        </div>
+      </div>
+
+      <div class="works-grid" id="works-grid"></div>
+    </div>
+  </section>
+
+  <!-- ===== 3. CAPABILITIES ===== -->
+  <section class="section" id="capabilities">
+    <div class="wrap">
+      <div class="section-kicker">
+        <span><span class="dot"></span>02 / СТЕК И КОМПЕТЕНЦИИ</span>
+        <span>DESIGN + FULL-STACK ENGINEERING</span>
+      </div>
+      <div class="caps-grid">
+        <article class="cap-col">
+          <div class="cap-num">01 / WEB &amp; 3D</div>
+          <h3 class="cap-title">Сайты и WebGL-сцены</h3>
+          <p class="cap-text">Флагманские лендинги, личные кабинеты и витрины с плавным скроллом, Three.js и высокой скоростью работы.</p>
+          <ul class="cap-list">
+            <li>Three.js · GLSL · Canvas</li>
+            <li>Next.js · React · TypeScript</li>
+            <li>Nginx · TLS · Оптимизация</li>
+          </ul>
+        </article>
+        <article class="cap-col">
+          <div class="cap-num">02 / APPS</div>
+          <h3 class="cap-title">Windows, Android и Mini App</h3>
+          <p class="cap-text">Десктопные и мобильные клиенты: системный TUN, игровые HUD-оверлеи, антидетект-движки и приложения внутри Telegram.</p>
+          <ul class="cap-list">
+            <li>Electron · Node.js · CJS/ESM</li>
+            <li>Android · Camoufox / Chromium</li>
+            <li>Telegram Mini Apps</li>
+          </ul>
+        </article>
+        <article class="cap-col">
+          <div class="cap-num">03 / BOTS &amp; INFRA</div>
+          <h3 class="cap-title">Боты, сети и автоматизация</h3>
+          <p class="cap-text">Продакшн Telegram-боты с конфигураторами и оплатой, OpenWrt-прошивки на Go, VPS-оркестрация и защита серверов.</p>
+          <ul class="cap-list">
+            <li>Python · Node.js · SQLite</li>
+            <li>Go · OpenWrt · Xray / TUN</li>
+            <li>Linux · systemd · CrowdSec</li>
+          </ul>
+        </article>
+        <article class="cap-col">
+          <div class="cap-num">04 / VISUAL</div>
+          <h3 class="cap-title">Blender 3D и Motion</h3>
+          <p class="cap-text">Персонажи-маскоты, виртуальные студии, бренд-фильмы, анимация интерфейсов и рекламные ролики под продакшн.</p>
+          <ul class="cap-list">
+            <li>Blender · Cycles · GLB</li>
+            <li>Motion Design · Reels</li>
+            <li>UI/UX · Типографика</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- ===== 4. CONTACT & FOOTER ===== -->
+  <section class="section" id="contact">
+    <div class="wrap">
+      <div class="section-kicker">
+        <span><span class="dot"></span>03 / СВЯЗЬ</span>
+        <span>NO_I · @NO_I_LORD</span>
+      </div>
+      <div class="contact-grid">
+        <h2 class="contact-hl">Есть задача?<br><span>Соберём под ключ.</span></h2>
+        <div class="contact-box">
+          <p>Проектирую и довожу до продакшна цифровые продукты целиком — от 3D-визуала и фронтенда до клиентских приложений, Telegram-ботов и серверной инфраструктуры.</p>
+          <div class="cta-row">
+            <a class="btn-primary" href="https://t.me/no_i_lord" target="_blank" rel="noopener noreferrer">Написать в Telegram ↗</a>
+            <button type="button" class="btn-ghost" id="btn-reel-2">Смотреть Showreel</button>
+          </div>
+        </div>
+      </div>
+      <footer class="site-foot" style="margin-top:84px">
+        <span>© 2026 No_i · CRAFT IN MOTION</span>
+        <div style="display:flex;gap:22px;flex-wrap:wrap">
+          <a href="https://fast-game.ru/" target="_blank" rel="noopener noreferrer">FAST-GAME.RU</a>
+          <a href="https://fast-clouds.xyz/" target="_blank" rel="noopener noreferrer">FAST-CLOUDS.XYZ</a>
+          <a href="https://anty.fast-game.xyz/" target="_blank" rel="noopener noreferrer">ANTY.FAST-GAME.XYZ</a>
+          <a href="#top">НАВЕРХ ↑</a>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <!-- ===== CASE STUDY MODAL ===== -->
+  <div class="modal-backdrop" id="case-backdrop" aria-hidden="true">
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="m-title">
+      <div class="modal-media-pane">
+        <div class="modal-stage" id="m-stage"></div>
+        <div class="modal-caption" id="m-caption"></div>
+        <div class="modal-thumbs" id="m-thumbs"></div>
+      </div>
+      <div class="modal-info">
+        <button type="button" class="modal-close" id="m-close" aria-label="Закрыть">×</button>
+        <div class="modal-kicker" id="m-kicker"></div>
+        <h3 class="modal-title" id="m-title"></h3>
+        <p class="modal-desc" id="m-desc"></p>
+        <ul class="modal-points" id="m-points"></ul>
+        <div class="tags" id="m-tags"></div>
+        <div class="modal-actions" id="m-actions"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===== MENU OVERLAY ===== -->
+  <div class="menu-overlay" id="menu-overlay" aria-hidden="true">
+    <div class="menu-top">
+      <a class="logo" href="#top" id="menu-logo"><svg viewBox="0 0 22 18"><path d="M11 0l11 18h-6.200L11 9.600 6.200 18H0z"/></svg>No_i</a>
+      <div class="acts"><button type="button" id="menu-close">ЗАКРЫТЬ ×</button></div>
+    </div>
+    <nav class="menu-links" aria-label="Главное меню">
+      <button type="button" data-jump="hero"><span>01</span>3D Лента проектов</button>
+      <button type="button" data-jump="grid"><span>02</span>Сетка избранного (3×2)</button>
+      <button type="button" data-jump="projects"><span>03</span>Все 12 разработок</button>
+      <button type="button" data-jump="capabilities"><span>04</span>Стек и направления</button>
+      <button type="button" data-jump="reel"><span>05</span>Showreel</button>
+      <button type="button" data-jump="contact"><span>06</span>Связаться в Telegram</button>
+    </nav>
+    <div class="menu-foot">
+      <span>No_i · PORTFOLIO 2026</span>
+      <span>TELEGRAM: @NO_I_LORD</span>
+    </div>
+  </div>
+
+  <!-- ===== SHOWREEL MODAL ===== -->
+  <div class="modal-backdrop" id="reel-backdrop" aria-hidden="true">
+    <div class="reel-modal" role="dialog" aria-modal="true" aria-label="Showreel">
+      <div class="reel-bar">
+        <span>No_i · SHOWREEL (2026)</span>
+        <button type="button" id="reel-close" style="color:var(--ink);font:500 12px var(--mono)">ЗАКРЫТЬ ×</button>
+      </div>
+      <video id="reel-video" controls playsinline preload="metadata" src="media/video/brand-film.mp4"></video>
+    </div>
+  </div>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    /* ================================================================
+       ALL 12 REAL NO_I PROJECTS — VERIFIED CRISP FLAGSHIP COVERS
+       ================================================================ */
+    const PROJECTS = [
+      {
+        id: 'fast-game',
+        num: '01',
+        name: 'FAST GAME VPN',
+        cat: 'web',
+        catLabel: 'Сайт · Флагман',
+        year: '2026',
+        url: 'https://fast-game.ru/',
+        linkLabel: 'Открыть fast-game.ru ↗',
+        cover: 'media/img/fast-game.webp',
+        desc: 'Флагманский сайт VPN-сервиса для игр и стриминга: плакатная типографика «ВЫХОДИ ЗА РАМКИ», анимированный 3D-маскот, тарифы и автовыбор платформ.',
+        points: [
+          'Высококонтрастная тёмная подача с ледяным светом и 3D-маскотом',
+          'Отдельные разделы под Windows, Android, iOS, macOS и роутеры',
+          'Прямой HTTPS-выход без задержек сторонних CDN'
+        ],
+        tags: ['Web', 'Three.js', 'Motion', 'Nginx', 'UI/UX'],
+        media: [
+          { type: 'img', src: 'media/img/fast-game.webp', cap: 'Первый экран fast-game.ru' },
+          { type: 'img', src: 'media/img/fast-platforms.webp', cap: 'Раздел с приложениями и платформами' },
+          { type: 'video', src: 'media/video/brand-film.mp4', cap: 'Бренд-фильм FAST GAME VPN' }
+        ]
+      },
+      {
+        id: 'fast-cloud',
+        num: '02',
+        name: 'FAST CLOUD',
+        cat: 'web',
+        catLabel: 'Облачный хостинг · 3D',
+        year: '2026',
+        url: 'https://fast-clouds.xyz/',
+        linkLabel: 'Открыть fast-clouds.xyz ↗',
+        cover: 'media/img/fast-cloud-home.png',
+        desc: 'Облачный VPS-хостинг в Европе: интерактивная 3D-сцена на Three.js, калькулятор ресурсов CPU/RAM/NVMe, личный кабинет и нативный Telegram-бот @Fast_Clouds_bot.',
+        points: [
+          'Локальный Three.js + сжатый GLB и адаптивный mobile lite-режим',
+          'Личный кабинет, калькулятор конфигураций и мгновенное развёртывание VPS',
+          'Синхронизированный Telegram-бот с конфигуратором и защитой биллинга'
+        ],
+        tags: ['Three.js', 'Node.js', 'SQLite', 'VPS API', 'Telegram Bot'],
+        media: [
+          { type: 'img', src: 'media/img/fast-cloud-home.png', cap: 'Главный экран fast-clouds.xyz' },
+          { type: 'img', src: 'media/img/fast-cloud-config.png', cap: 'Конфигуратор ресурсов VPS' },
+          { type: 'img', src: 'media/img/fast-cloud-cabinet.png', cap: 'Личный кабинет управления серверами' },
+          { type: 'video', src: 'media/video/stage-orbit.mp4', cap: '3D-сцена орбиты FAST CLOUD' }
+        ]
+      },
+      {
+        id: 'windows',
+        num: '03',
+        name: 'FAST GAME · Windows',
+        cat: 'app',
+        catLabel: 'Desktop-клиент',
+        year: '2026',
+        url: 'https://fast-game.ru/',
+        linkLabel: 'Страница клиента ↗',
+        cover: 'media/img/windows.webp',
+        desc: 'Собственный десктопный клиент для Windows (v0.6.30): системная служба без UAC, умный TUN для YouTube и Discord, игровой HUD-оверлей, общий чат и GameBoost.',
+        points: [
+          'Игровой HUD-оверлей с пресетами, акцентами и 0% DWM-оверхеда в скрытом режиме',
+          'Режим GameBoost, раздельная маршрутизация и автолечение сети в 1 клик',
+          'Hot-update через app.asar, системный watchdog и автообновления'
+        ],
+        tags: ['Electron', 'React', 'Xray Core', 'TUN', 'HUD Overlay'],
+        media: [
+          { type: 'img', src: 'media/img/windows.webp', cap: 'Главный экран Windows-клиента' },
+          { type: 'img', src: 'media/img/windows-boost.webp', cap: 'Экран GameBoost и игровые профили' }
+        ]
+      },
+      {
+        id: 'anty',
+        num: '04',
+        name: 'FAST GAME Anty',
+        cat: 'app',
+        catLabel: 'Antidetect · Dual Engine',
+        year: '2026',
+        url: 'https://anty.fast-game.xyz/',
+        linkLabel: 'Открыть anty.fast-game.xyz ↗',
+        cover: 'media/img/anty-profiles.webp',
+        desc: 'Антидетект-браузер Black Elite v3 с двойным движком Camoufox (C++) + Chromium, Eco-RAM режимом до −50% ОЗУ, Fail-Close Kill-Switch и локальным HTTP API.',
+        points: [
+          'Подмена Canvas, WebGL, AudioContext, WebRTC на уровне C++ ядра Camoufox',
+          'Локальный HTTP API автоматизации, менеджер расширений и 1-клик прокси',
+          'Собственный продуктовый сайт anty.fast-game.xyz с прямым HTTPS-выходом'
+        ],
+        tags: ['Camoufox', 'Chromium', 'Desktop UI', 'Local API', 'Proxies'],
+        media: [
+          { type: 'img', src: 'media/img/anty-profiles.webp', cap: 'Менеджер браузерных профилей FAST GAME Anty' },
+          { type: 'img', src: 'media/img/anty-engine.webp', cap: 'Движок Camoufox и локальный HTTP API' },
+          { type: 'img', src: 'media/img/anty-proxies.webp', cap: 'Модуль прокси и маршрутизации' },
+          { type: 'img', src: 'media/img/anty-hero.webp', cap: 'Ключевой 3D-арт для лендинга ANTY' }
+        ]
+      },
+      {
+        id: 'fast-dns',
+        num: '05',
+        name: 'Fast-DNS',
+        cat: 'web',
+        catLabel: 'Сетевой сервис · Web',
+        year: '2026',
+        url: 'https://fast-game.online/',
+        linkLabel: 'Открыть fast-game.online ↗',
+        cover: 'media/img/fast-dns.webp',
+        desc: 'Сервис умного DNS для игр и сервисов: фильтр поддерживаемых платформ, наглядная схема маршрутизации и быстрая настройка на Xbox, Windows, роутерах и смартфонах.',
+        points: [
+          'Контрастный визуал с 3D-контроллером и быстрым выбором устройства',
+          'Наглядная схема прохождения маршрута и фильтрация сервисов',
+          'Поддержка консолей, ПК, роутеров и мобильных устройств'
+        ],
+        tags: ['DNS', 'Web', '3D Visual', 'Routing'],
+        media: [
+          { type: 'img', src: 'media/img/fast-dns.webp', cap: 'Главная страница Fast-DNS' },
+          { type: 'img', src: 'media/img/dns-route.webp', cap: 'Схема маршрутизации запросов' }
+        ]
+      },
+      {
+        id: 'relay',
+        num: '06',
+        name: 'Relay',
+        cat: 'app',
+        catLabel: 'Desktop · AI Workspace',
+        year: '2026',
+        cover: 'media/img/relay.webp',
+        desc: 'Десктопный центр управления AI-агентами разработки: одиночный и командный режимы (Разработчик → Ревьюер), рабочие сессии и очередь задач с автопилотом.',
+        points: [
+          'Две независимые роли агентов в одном цикле: разработка и независимое ревью',
+          'Очередь задач, выбор моделей и уровней рассуждений под каждую роль',
+          'Строгий монохромный интерфейс для долгой инженерной работы'
+        ],
+        tags: ['Desktop', 'AI Agents', 'Workflow', 'UI/UX'],
+        media: [
+          { type: 'img', src: 'media/img/relay.webp', cap: 'Центр управления Relay' },
+          { type: 'img', src: 'media/img/relay-queue.webp', cap: 'Очередь и статус задач' }
+        ]
+      },
+      {
+        id: 'fast-market',
+        num: '07',
+        name: 'FAST GAME Market',
+        cat: 'web',
+        catLabel: 'E-commerce · Витрина',
+        year: '2026',
+        cover: 'media/img/fast-market.webp',
+        desc: 'Витрина игр, подписок и цифровых услуг с ярким 3D-артом, каталогом предложений и быстрым оформлением через Telegram.',
+        points: [
+          'Структурированный каталог игр, Xbox/PC подписок и цифровых услуг',
+          'Адаптивные карточки товаров и бесшовный переход в оформление заказа',
+          'Выразительная тёмная палитра с высокой читаемостью акцентов'
+        ],
+        tags: ['E-commerce', 'Catalog UI', 'Frontend', 'Telegram'],
+        media: [
+          { type: 'img', src: 'media/img/fast-market.webp', cap: 'Главная страница FAST GAME Market' },
+          { type: 'img', src: 'media/img/fast-market-catalog.webp', cap: 'Каталог игр и подписок' }
+        ]
+      },
+      {
+        id: 'mascot-studio',
+        num: '08',
+        name: 'Маскот в виртуальной студии',
+        cat: '3d',
+        catLabel: 'Blender · Cycles · 3D',
+        year: '2026',
+        cover: 'media/img/mascot-studio.webp',
+        desc: '3D-сцена с фирменным маскотом, студийным светом и голографическими панелями интерфейса. Несколько ракурсов, анимации и рекламный моушн.',
+        points: [
+          'Полный 3D-пайплайн в Blender / Cycles: свет, материалы, композиция',
+          'Голографический HUD и серии рендеров под разные форматы',
+          'Использование 3D-ассетов на сайтах, в приложениях и Telegram'
+        ],
+        tags: ['Blender', 'Cycles', '3D Art', 'Motion Design'],
+        media: [
+          { type: 'img', src: 'media/img/mascot-studio.webp', cap: 'Три ракурса виртуальной студии' },
+          { type: 'img', src: 'media/img/mascot-studio-front.webp', cap: 'Фронтальный студийный свет' },
+          { type: 'img', src: 'media/img/mascot-studio-angle.webp', cap: 'Композиция в три четверти' },
+          { type: 'video', src: 'media/video/neon-city.mp4', cap: '3D-сцена Neon City (моушн-рендер)' }
+        ]
+      },
+      {
+        id: 'motionhub',
+        num: '09',
+        name: 'MotionHub / GameStore',
+        cat: 'web',
+        catLabel: 'Платформа · Витрина',
+        year: '2025',
+        cover: 'media/img/game-store.webp',
+        desc: 'Прототип маркетплейса моушн-ассетов и цифровых товаров с боковой навигацией, рейтингами авторов, фильтрами и карточками позиций.',
+        points: [
+          'Трёхколоночная архитектура: навигация, витрина ассетов и топ-авторы',
+          'Фильтрация по форматам (AE, MP4, Lottie, VFX) и уровню сложности',
+          'Готовая компонентная сетка для масштабирования каталога'
+        ],
+        tags: ['Marketplace', 'UI/UX', 'Design System', 'Frontend'],
+        media: [
+          { type: 'img', src: 'media/img/game-store.webp', cap: 'Главная витрина MotionHub' },
+          { type: 'img', src: 'media/img/game-store-catalog.webp', cap: 'Карточки товаров в каталоге' }
+        ]
+      },
+      {
+        id: 'android',
+        num: '10',
+        name: 'Нимб для Android',
+        cat: 'app',
+        catLabel: 'Android-клиент',
+        year: '2026',
+        contain: true,
+        cover: 'media/img/android.webp',
+        desc: 'Мобильный VPN-клиент для Android: 3D-маскот на главном экране работает как живая кнопка подключения, а нимб отражает статус соединения и отклик HTTPS.',
+        points: [
+          'Живые видео-состояния маскота (idle / ignite / down) вместо статичных иконок',
+          'Режимы Auto-Full, Авто, Игры, YouTube и ручной выбор локаций',
+          'Мгновенная диагностика сети и отклика прямо на главном экране'
+        ],
+        tags: ['Android', 'Mobile UI', 'Motion States', 'VPN'],
+        media: [
+          { type: 'img', src: 'media/img/android.webp', cap: 'Главный экран Android-клиента' },
+          { type: 'img', src: 'media/img/android-servers.webp', cap: 'Список локаций и серверов' },
+          { type: 'video', src: 'media/video/android-ignite.mp4', cap: 'Анимация запуска нимба при подключении' }
+        ]
+      },
+      {
+        id: 'miniapp',
+        num: '11',
+        name: 'FAST GAME Mini App',
+        cat: 'app',
+        catLabel: 'Telegram Mini App',
+        year: '2026',
+        contain: true,
+        cover: 'media/img/miniapp.webp',
+        desc: 'Полноценный личный кабинет внутри Telegram на Next.js: статус подписки, лимит устройств, список профилей и быстрые инструкции по подключению.',
+        points: [
+          'Нативная интеграция с Telegram WebApp SDK и тёмной темой',
+          'Управление активными устройствами, тарифами и ключами в 1 тап',
+          'Автоматическая выдача подписок под все популярные клиенты'
+        ],
+        tags: ['Next.js', 'TypeScript', 'Telegram WebApp', 'API'],
+        media: [
+          { type: 'img', src: 'media/img/miniapp.webp', cap: 'Главный экран Mini App' },
+          { type: 'img', src: 'media/img/miniapp-servers.webp', cap: 'Список профилей и серверов' }
+        ]
+      },
+      {
+        id: 'bots',
+        num: '12',
+        name: 'Telegram-боты · Экосистема',
+        cat: 'infra',
+        catLabel: 'Боты и автоматизация',
+        year: '2026',
+        url: 'https://t.me/FAST_GAME_VPN_bot',
+        linkLabel: 'Открыть @FAST_GAME_VPN_bot ↗',
+        cover: 'media/img/bot-main.webp',
+        desc: 'Продакшн-боты @FAST_GAME_VPN_bot и @Fast_Clouds_bot: биллинг, выдача ключей, нативный конфигуратор VPS, реферальная система и кастомные 3D-баннеры.',
+        points: [
+          'Полный цикл покупки, продления, автооплаты и поддержки пользователей',
+          'Нативный VPS-конфигуратор с живым расчётом цены и защитой от дублей',
+          'Собственные 3D-баннеры и rich HTML-оформление разделов'
+        ],
+        tags: ['Python', 'Node.js', 'Telegram API', 'SQLite', 'Payments'],
+        media: [
+          { type: 'img', src: 'media/img/bot-main.webp', cap: 'Баннер главного меню бота' },
+          { type: 'img', src: 'media/img/bot-setup.webp', cap: 'Баннер раздела подключения' }
+        ]
+      }
+    ];
+
+    /* 8 razor-sharp flagship project screens for the 3D Ribbon (first 6 land in the 3x2 grid) */
+    const WORK = [
+      ['FAST GAME VPN',         'media/img/fast-game.webp',       'fast-game'],
+      ['FAST CLOUD',            'media/img/fast-cloud-home.png',  'fast-cloud'],
+      ['FAST GAME · Windows',   'media/img/windows.webp',         'windows'],
+      ['FAST GAME Anty',        'media/img/anty-profiles.webp',   'anty'],
+      ['Fast-DNS',              'media/img/fast-dns.webp',        'fast-dns'],
+      ['Relay · AI Workspace',  'media/img/relay.webp',           'relay'],
+      ['FAST GAME Market',      'media/img/fast-market.webp',     'fast-market'],
+      ['Blender · 3D Studio',   'media/img/mascot-studio.webp',   'mascot-studio'],
+    ];
+
+    const $ = id => document.getElementById(id);
+    const clamp = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+    const mix = (a, b, t) => a + (b - a) * t;
+    const ease = t => t * t * (3 - 2 * t);
+    const out = t => 1 - (1 - t) ** 3;
+    const span = (p, a, b) => clamp((p - a) / (b - a));
+
+    /* ================================================================
+       VANTE 3D RIBBON ENGINE (EXACT RAIL, CURVE & ROUNDED SHADER)
+       ================================================================ */
+    const canvas = $('gl');
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+    renderer.setClearColor(0, 0);
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+    const scene = new THREE.Scene();
+    const FOV = 35, camera = new THREE.PerspectiveCamera(FOV, 1, .1, 100);
+    const texLoader = new THREE.TextureLoader();
+    const maxAniso = Math.min(8, renderer.capabilities.getMaxAnisotropy());
+
+    /* ---------- ribbon path ---------- */
+    let path, PATH_L = 1;
+    const SAMPLES = 1200, pathP = [], pathT = [];
+    const PH0 = -1.5, PH1 = Math.PI * 2 + 1.35;
+    function buildPath() {
+      const pts = [];
+      for (let i = 0; i <= 160; i++) {
+        const t = i / 160, ph = mix(PH0, PH1, t), cs = Math.cos(ph), u = 2 * t - 1;
+        const depth = cs > 0 ? 7.6 + 16.4 * cs ** .9 : 7.6 + 2.2 * cs;
+        const edge = .84 + .5 * span(.14 - t, 0, .14) + .8 * span(t, .84, 1);
+        pts.push(new THREE.Vector3(edge * Math.sin(ph) * depth * .561, .5 * Math.sign(u) * Math.abs(u) ** 1.4 * depth * .63, -depth));
+      }
+      path = new THREE.CatmullRomCurve3(pts, false, 'centripetal');
+      path.arcLengthDivisions = 1500;
+      PATH_L = path.getLength(); pathP.length = pathT.length = 0;
+      for (let i = 0; i <= SAMPLES; i++) {
+        const u = i / SAMPLES;
+        pathP.push(path.getPointAt(u));
+        pathT.push(path.getTangentAt(u));
+      }
+    }
+    const at = (s, op, ot) => {
+      const f = clamp(s / PATH_L) * SAMPLES, i = Math.min(SAMPLES - 1, Math.floor(f)), k = f - i;
+      op.lerpVectors(pathP[i], pathP[i + 1], k);
+      ot.lerpVectors(pathT[i], pathT[i + 1], k).normalize();
+    };
+
+    /* ---------- cards ---------- */
+    const CARD_W = 2.1, CARD_H = 1.32, GAP = .03, STEP = CARD_W + GAP, NX = 28, NY = 3;
+    const vs = `varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`;
+    const fs = `uniform sampler2D map;uniform vec2 cover;uniform float aspect,ready,radius;varying vec2 vUv;
+void main(){
+  vec2 q=(abs(vUv-.5)-.5)*vec2(aspect,1.)+radius;
+  float d=length(max(q,0.))+min(max(q.x,q.y),0.)-radius;
+  float px=fwidth(d),a=1.-smoothstep(-px,px,d);
+  if(a<.01)discard;
+  vec2 uv=vUv;if(!gl_FrontFacing)uv.x=1.-uv.x;
+  vec3 c=mix(vec3(.075),texture2D(map,(uv-.5)*cover+.5).rgb,ready);
+  float edge=smoothstep(-.012-px,-.012,d);
+  gl_FragColor=vec4(mix(c,vec3(1.),edge*.11),a);
+}`;
+    const cards = WORK.map(([title, src, projectId], i) => {
+      const geo = new THREE.PlaneGeometry(1, 1, NX, NY);
+      const mat = new THREE.ShaderMaterial({
+        vertexShader: vs, fragmentShader: fs, transparent: true, side: THREE.DoubleSide,
+        uniforms: {
+          map: { value: null },
+          cover: { value: new THREE.Vector2(1, 1) },
+          aspect: { value: CARD_W / CARD_H },
+          ready: { value: 0 },
+          radius: { value: .018 }
+        }
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.frustumCulled = false;
+      scene.add(mesh);
+
+      texLoader.load(src, tex => {
+        tex.colorSpace = THREE.NoColorSpace;
+        tex.anisotropy = maxAniso;
+        tex.minFilter = THREE.LinearMipmapLinearFilter;
+        tex.magFilter = THREE.LinearFilter;
+        tex.generateMipmaps = true;
+        const img = tex.image;
+        if (img && img.width && img.height) {
+          const va = img.width / img.height, ca = CARD_W / CARD_H;
+          mat.uniforms.cover.value.set(va > ca ? ca / va : 1, va > ca ? 1 : va / ca);
+        }
+        mat.uniforms.map.value = tex;
+        mat.uniforms.ready.value = 1;
+      });
+
+      return { i, title, projectId, geo, mat, mesh, rect: null };
+    });
+
+    /* ---------- layout ---------- */
+    const GZ = 8;
+    let W = 1, H = 1, asp = 1, cols = 3, rows = 2, tanH = .3153;
+    function resize() {
+      W = innerWidth; H = innerHeight; asp = W / H;
+      renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+      renderer.setSize(W, H, false);
+      camera.aspect = asp;
+      camera.fov = asp < 16 / 9 ? Math.atan(.561 / asp) * 360 / Math.PI : FOV;
+      camera.updateProjectionMatrix();
+      tanH = Math.tan(camera.fov * Math.PI / 360);
+      cols = asp < .9 ? 2 : 3; rows = asp < .9 ? 3 : 2;
+    }
+    addEventListener('resize', resize); resize(); buildPath();
+
+    function grid(i) {
+      const vh = 2 * GZ * tanH, vw = vh * asp, gw = vw * (cols === 3 ? .74 : .88), gap = gw * .017;
+      const cw = (gw - gap * (cols - 1)) / cols, ch = cw / (CARD_W / CARD_H), gh = ch * rows + gap * 1.6 * (rows - 1);
+      const c = i % cols, r = Math.floor(i / cols);
+      return { x: -gw / 2 + cw / 2 + c * (cw + gap), y: gh / 2 - ch / 2 - r * (ch + gap * 1.6), w: cw, h: ch, vw, vh, c, r };
+    }
+
+    /* ---------- scroll ---------- */
+    let target = 0, p = 0, frozen = false, heroInView = true;
+    const subNav = $('sub-nav');
+    const readScroll = () => {
+      const t = $('track');
+      const maxHero = Math.max(1, t.offsetHeight - innerHeight);
+      target = clamp(scrollY / maxHero);
+      heroInView = scrollY < t.offsetHeight + 120;
+      subNav.classList.toggle('show', scrollY > t.offsetHeight - innerHeight * 0.12);
+    };
+    addEventListener('scroll', readScroll, { passive: true });
+    readScroll();
+
+    /* ---------- pose ---------- */
+    const op = new THREE.Vector3(), ot = new THREE.Vector3(), up = new THREE.Vector3(), Y = new THREE.Vector3(0, 1, 0), vp = new THREE.Vector3();
+    function poseRibbon(c, head) {
+      const pos = c.geo.attributes.position, centre = head - c.i * STEP;
+      for (let iy = 0; iy <= NY; iy++) for (let ix = 0; ix <= NX; ix++) {
+        const k = iy * (NX + 1) + ix, lu = ix / NX - .5, lv = .5 - iy / NY;
+        at(centre + lu * CARD_W, op, ot);
+        up.copy(Y).addScaledVector(ot, -Y.dot(ot)).normalize();
+        vp.copy(op).addScaledVector(up, lv * CARD_H);
+        pos.setXYZ(k, vp.x, vp.y, vp.z);
+      }
+      pos.needsUpdate = true;
+    }
+    function poseGrid(c, q) {
+      const g = grid(c.i), pos = c.geo.attributes.position;
+      const dx = (g.c - (cols - 1) / 2) * 1.2, dy = g.r < rows / 2 ? 1 : -1;
+      const ox = dx * g.vw * .62 * (1 - q), oy = dy * g.vh * (g.c === 1 ? .95 : .34) * (1 - q), tilt = (1 - q) * .22 * (g.c - 1 || .5) * dy;
+      const cs = Math.cos(tilt), sn = Math.sin(tilt);
+      for (let iy = 0; iy <= NY; iy++) for (let ix = 0; ix <= NX; ix++) {
+        const k = iy * (NX + 1) + ix, x = (ix / NX - .5) * g.w, y = (.5 - iy / NY) * g.h;
+        pos.setXYZ(k, g.x + ox + x * cs - y * sn, g.y + oy + x * sn + y * cs, -GZ - (1 - q) * .6 * Math.sin(ix / NX * Math.PI));
+      }
+      pos.needsUpdate = true;
+      c.rect = g;
+    }
+
+    const RIB_A = .14, RIB_B = .63;
+    const gridCue = $('grid-cue');
+    function render() {
+      const pp = p;
+      const rise = 1 - out(span(pp, 0, .12));
+      const run = mix(-50, 76, span(pp, 0, .58));
+      $('l1').style.transform = `translate3d(${run}vw,${rise * 34}vh,0)`;
+      $('l2').style.transform = `translate3d(${-run}vw,${rise * 34}vh,0)`;
+      const capA = 1 - span(pp, .52, .57);
+      $('cap').style.opacity = capA;
+      $('cap').style.transform = `translate(-50%,calc(-50% + ${rise * 34}vh))`;
+      const intro = 1 - span(pp, 0, .05);
+      for (const id of ['hint', 'pager', 'cross', 'glow']) $(id).style.opacity = intro;
+      $('rule').style.transform = `scaleX(${ease(span(pp, .72, .86))})`;
+      $('rule').style.top = '50%';
+      gridCue.classList.toggle('visible', pp > .90);
+
+      const pr = span(pp, RIB_A, RIB_B), head = mix(0, PATH_L + cards.length * STEP, pr);
+      for (const c of cards) {
+        const s = head - c.i * STEP, end = PATH_L - CARD_W;
+        if (s < end) {
+          c.mesh.visible = s > CARD_W; c.rect = null;
+          if (c.mesh.visible) poseRibbon(c, head);
+        } else if (c.i < cols * rows) {
+          const st = mix(RIB_A, RIB_B, (end + c.i * STEP) / (PATH_L + cards.length * STEP)), q = out(span(pp, st, st + .13));
+          c.mesh.visible = q > .001;
+          if (c.mesh.visible) poseGrid(c, q);
+        } else { c.mesh.visible = false; c.rect = null; }
+      }
+      renderer.render(scene, camera);
+    }
+
+    /* ---------- hover & click on landed 3D grid cards ---------- */
+    const nameEl = $('name');
+    function hitTest(clientX, clientY) {
+      if (p <= .86) return null;
+      const nx = (clientX / W - .5), ny = (.5 - clientY / H);
+      for (const c of cards) {
+        const g = c.rect;
+        if (!g) continue;
+        const x = nx * g.vw, y = ny * g.vh;
+        if (Math.abs(x - g.x) < g.w / 2 && Math.abs(y - g.y) < g.h / 2) return c;
+      }
+      return null;
+    }
+    $('stage').addEventListener('pointermove', e => {
+      const hit = hitTest(e.clientX, e.clientY);
+      $('stage').style.cursor = hit ? 'pointer' : 'default';
+      nameEl.style.opacity = hit ? 1 : 0;
+      if (hit) {
+        nameEl.innerHTML = `${hit.title} <span>Открыть ↗</span>`;
+        nameEl.style.transform = `translate(${e.clientX + 14}px,${e.clientY + 16}px)`;
+      }
+    });
+    $('stage').addEventListener('pointerleave', () => {
+      nameEl.style.opacity = 0;
+      $('stage').style.cursor = 'default';
+    });
+    $('gl').addEventListener('click', e => {
+      const hit = hitTest(e.clientX, e.clientY);
+      if (hit && hit.projectId) openCase(hit.projectId);
+    });
+
+    /* ---------- pager controls ---------- */
+    $('pg-prev').addEventListener('click', () => { if (!autoActive) window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    $('pg-next').addEventListener('click', () => {
+      if (autoActive) return;
+      const t = $('track');
+      window.scrollTo({ top: (t.offsetHeight - innerHeight) * 0.96, behavior: 'smooth' });
+    });
+
+    /* ---------- uninterruptible intro auto-scroll to #projects ---------- */
+    let autoRaf = 0, autoActive = false;
+    function blockScrollEvent(e) {
+      if (!autoActive) return;
+      e.preventDefault();
+    }
+    function blockScrollKey(e) {
+      if (!autoActive) return;
+      if (['ArrowDown', 'ArrowUp', 'PageDown', 'PageUp', 'Space', 'Home', 'End', ' '].includes(e.key)) {
+        e.preventDefault();
+      }
+    }
+    addEventListener('wheel', blockScrollEvent, { passive: false });
+    addEventListener('touchmove', blockScrollEvent, { passive: false });
+    addEventListener('keydown', blockScrollKey, { passive: false });
+
+    function startIntroAutoScroll() {
+      if (scrollY > 40 || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const t = $('track');
+      const projectsEl = $('projects');
+      const maxHero = Math.max(1, t.offsetHeight - innerHeight);
+      const endY = projectsEl ? Math.max(maxHero * 0.96, projectsEl.offsetTop - 24) : maxHero * 0.96;
+      if (endY <= 0) return;
+
+      // Единая плавная кривая без рывков и торможений в середине:
+      // мягкий разгон -> ровная непрерывная скорость через текст, 3D-ленту и сетку -> мягкая остановка на #projects
+      const totalDur = 15000;
+      const accelT   = 0.08; // первые 8% (~1.2с) — мягкий разгон
+      const decelT   = 0.12; // последние 12% (~1.8с) — мягкая остановка на проектах
+      const cruiseT  = 1 - accelT - decelT;
+      // Интеграл трапецеидального профиля скорости (нормирован в 0..1)
+      const area = 0.5 * accelT + cruiseT + 0.5 * decelT;
+      function smoothCruise(u) {
+        if (u <= 0) return 0;
+        if (u >= 1) return 1;
+        if (u < accelT) {
+          return (0.5 * u * u / accelT) / area;
+        }
+        if (u < 1 - decelT) {
+          return (0.5 * accelT + (u - accelT)) / area;
+        }
+        const r = 1 - u;
+        return 1 - (0.5 * r * r / decelT) / area;
+      }
+
+      const startY = scrollY;
+      let t0 = 0;
+      autoActive = true;
+
+      function step(now) {
+        if (!autoActive) return;
+        if (!t0) t0 = now;
+        const u = clamp((now - t0) / totalDur);
+        window.scrollTo(0, startY + (endY - startY) * smoothCruise(u));
+        if (u < 1) {
+          autoRaf = requestAnimationFrame(step);
+        } else {
+          autoActive = false;
+          autoRaf = 0;
+        }
+      }
+      setTimeout(() => {
+        if (autoActive) autoRaf = requestAnimationFrame(step);
+      }, 150);
+    }
+    startIntroAutoScroll();
+
+    /* ---------- animation loop ---------- */
+    function loop() {
+      if (!frozen && heroInView) {
+        p += (target - p) * .09;
+        if (Math.abs(target - p) < .00005) p = target;
+        render();
+      }
+      requestAnimationFrame(loop);
+    }
+    loop();
+
+    /* ================================================================
+       FULL ARCHIVE RENDERING & FILTERING
+       ================================================================ */
+    const gridEl = $('works-grid');
+
+    function renderArchive(cat = 'all') {
+      const list = cat === 'all' ? PROJECTS : PROJECTS.filter(pr => pr.cat === cat);
+      gridEl.innerHTML = '';
+      list.forEach(pr => {
+        const card = document.createElement('article');
+        card.className = 'work-card';
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', `Открыть проект ${pr.name}`);
+
+        card.innerHTML = `
+          <div class="work-media${pr.contain ? ' contain' : ''}">
+            <div class="work-badge-row">
+              <span class="mono-pill">${pr.num} / ${pr.catLabel}</span>
+              ${pr.url ? `<span class="live-pill"><i></i>LIVE</span>` : ''}
+            </div>
+            <img src="${pr.cover}" alt="${pr.name}" loading="lazy">
+          </div>
+          <div class="work-body">
+            <div class="work-top">
+              <h3 class="work-name">${pr.name}</h3>
+              <span class="work-arrow">КЕЙС ↗</span>
+            </div>
+            <p class="work-desc">${pr.desc}</p>
+            <div class="work-foot">
+              <div class="tags">${pr.tags.map(t => `<span class="tag">${t}</span>`).join('')}</div>
+              <span class="work-year">${pr.year}</span>
+            </div>
+          </div>
+        `;
+
+        card.addEventListener('click', () => openCase(pr.id));
+        card.addEventListener('keydown', e => {
+          if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openCase(pr.id); }
+        });
+        gridEl.appendChild(card);
+      });
+    }
+
+    document.querySelectorAll('.filter-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.filter-btn').forEach(b => b.setAttribute('aria-pressed', 'false'));
+        btn.setAttribute('aria-pressed', 'true');
+        renderArchive(btn.dataset.cat);
+      });
+    });
+    renderArchive('all');
+
+    /* ================================================================
+       CASE STUDY MODAL
+       ================================================================ */
+    const caseBackdrop = $('case-backdrop');
+    const mStage = $('m-stage');
+    const mCaption = $('m-caption');
+    const mThumbs = $('m-thumbs');
+
+    function showSlide(item, contain) {
+      mStage.className = 'modal-stage' + (contain && item.type === 'img' ? ' contain' : '');
+      if (item.type === 'video') {
+        mStage.innerHTML = `<video src="${item.src}" autoplay loop muted playsinline controls></video>`;
+      } else {
+        mStage.innerHTML = `<img src="${item.src}" alt="${item.cap || ''}">`;
+      }
+      mCaption.textContent = item.cap || '';
+    }
+
+    function openCase(id) {
+      const pr = PROJECTS.find(x => x.id === id);
+      if (!pr) return;
+      $('m-kicker').textContent = `${pr.num} / ${pr.catLabel} · ${pr.year}`;
+      $('m-title').textContent = pr.name;
+      $('m-desc').textContent = pr.desc;
+      $('m-points').innerHTML = pr.points.map(pt => `<li>${pt}</li>`).join('');
+      $('m-tags').innerHTML = pr.tags.map(t => `<span class="tag">${t}</span>`).join('');
+      $('m-actions').innerHTML = `
+        ${pr.url ? `<a class="btn-primary" href="${pr.url}" target="_blank" rel="noopener noreferrer">${pr.linkLabel || 'Открыть проект ↗'}</a>` : ''}
+        <a class="btn-ghost" href="https://t.me/no_i_lord" target="_blank" rel="noopener noreferrer">Обсудить похожий проект</a>
+      `;
+
+      mThumbs.innerHTML = '';
+      pr.media.forEach((item, idx) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'modal-thumb' + (idx === 0 ? ' active' : '');
+        b.innerHTML = item.type === 'video'
+          ? `<video src="${item.src}" muted playsinline preload="metadata"></video><span class="play-tag">VIDEO</span>`
+          : `<img src="${item.src}" alt="">`;
+        b.addEventListener('click', () => {
+          mThumbs.querySelectorAll('.modal-thumb').forEach(x => x.classList.remove('active'));
+          b.classList.add('active');
+          showSlide(item, pr.contain);
+        });
+        mThumbs.appendChild(b);
+      });
+      showSlide(pr.media[0], pr.contain);
+      caseBackdrop.classList.add('open');
+      caseBackdrop.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      frozen = true;
+    }
+
+    function closeCase() {
+      caseBackdrop.classList.remove('open');
+      caseBackdrop.setAttribute('aria-hidden', 'true');
+      mStage.innerHTML = '';
+      document.body.style.overflow = '';
+      frozen = false;
+    }
+
+    $('m-close').addEventListener('click', closeCase);
+    caseBackdrop.addEventListener('click', e => { if (e.target === caseBackdrop) closeCase(); });
+
+    /* ================================================================
+       MENU & SHOWREEL OVERLAYS
+       ================================================================ */
+    const menuOverlay = $('menu-overlay');
+    const openMenu = () => { menuOverlay.classList.add('open'); menuOverlay.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden'; };
+    const closeMenu = () => { menuOverlay.classList.remove('open'); menuOverlay.setAttribute('aria-hidden', 'true'); document.body.style.overflow = ''; };
+    $('btn-menu').addEventListener('click', openMenu);
+    $('btn-menu-2').addEventListener('click', openMenu);
+    $('menu-close').addEventListener('click', closeMenu);
+    $('menu-logo').addEventListener('click', closeMenu);
+
+    const reelBackdrop = $('reel-backdrop');
+    const reelVideo = $('reel-video');
+    const openReel = () => {
+      reelBackdrop.classList.add('open');
+      reelBackdrop.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      frozen = true;
+      reelVideo.currentTime = 0;
+      reelVideo.play().catch(() => {});
+    };
+    const closeReel = () => {
+      reelBackdrop.classList.remove('open');
+      reelBackdrop.setAttribute('aria-hidden', 'true');
+      reelVideo.pause();
+      document.body.style.overflow = '';
+      frozen = false;
+    };
+    $('btn-reel').addEventListener('click', openReel);
+    $('btn-reel-2').addEventListener('click', openReel);
+    $('reel-close').addEventListener('click', closeReel);
+    reelBackdrop.addEventListener('click', e => { if (e.target === reelBackdrop) closeReel(); });
+
+    menuOverlay.querySelectorAll('[data-jump]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const dest = btn.dataset.jump;
+        closeMenu();
+        if (dest === 'hero') window.scrollTo({ top: 0, behavior: 'smooth' });
+        else if (dest === 'grid') {
+          const t = $('track');
+          window.scrollTo({ top: (t.offsetHeight - innerHeight) * 0.96, behavior: 'smooth' });
+        } else if (dest === 'reel') openReel();
+        else {
+          const el = $(dest);
+          if (el) el.scrollIntoView({ behavior: 'smooth' });
+        }
+      });
+    });
+
+    addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        if (caseBackdrop.classList.contains('open')) closeCase();
+        if (reelBackdrop.classList.contains('open')) closeReel();
+        if (menuOverlay.classList.contains('open')) closeMenu();
+      }
+    });
+  </script>
+</body>
+</html>
